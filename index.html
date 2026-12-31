@@ -55,7 +55,12 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 88px;
       font-size: 16px;
+    }
+
+    section[id] {
+      scroll-margin-top: 88px;
     }
 
     body {
@@ -63,7 +68,7 @@
       color: var(--text-body);
       background-color: var(--bg-white);
       line-height: 1.65;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -1255,9 +1260,20 @@
       .stats-strip { grid-template-columns: repeat(2, 1fr); }
     }
 
+    @media (max-width: 1024px) {
+      .hero { min-height: auto; }
+      .hero::before {
+        background-position: center center;
+        opacity: 0.35;
+      }
+    }
+
     @media (max-width: 580px) {
       .section { padding: 64px 0; }
       .hero { padding: 112px 0 96px; }
+      .btn { white-space: normal; text-align: center; }
+      .hero-shield-card { width: 196px; height: 196px; }
+      .ripple-ring { width: 150px; height: 150px; }
       .focus-grid, .process-grid, .form-grid, .footer-grid { grid-template-columns: 1fr; }
       .stats-strip { grid-template-columns: 1fr 1fr; gap: 12px; }
       .quote-form { padding: 22px; }
@@ -1389,7 +1405,7 @@
             <svg class="logo-svg" width="128" height="128" viewBox="0 0 120 120">
               <use href="#sw-cube-logo"/>
             </svg>
-            <span>SeepSeal Waterproofings</span>
+            <span>Hydro Shield Tech</span>
           </div>
         </div>
       </div>
@@ -1684,7 +1700,7 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 SeepSeal Waterproofings. All rights reserved.</span>
-        <span>Bright, clean, protection.</span>
+        <span>Bright, clean, hydro-shield protection.</span>
       </div>
     </div>
   </footer>
@@ -2026,7 +2042,7 @@
       const allowed=new Set(["P","BR","H2","H3","H4","UL","OL","LI","STRONG","B","EM","I","U","A","BLOCKQUOTE","IMG","IFRAME","HR"]);
       doc.body.querySelectorAll("*").forEach(el=>{
         if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return;}
-        [...el.attributes].forEach(attr=>{const n=attr.name.toLowerCase();if(el.tagName==="A"&&n==="href"){if(!/^https?:/i.test(attr.value))el.removeAttribute(attr.name);}else if(el.tagName==="IMG"&&["src","alt"].includes(n)){if(n==="src"&&!/^https?:/i.test(attr.value))el.removeAttribute(attr.name);}else if(el.tagName==="IFRAME"&&["src","title"].includes(n)){if(n==="src"&&!/^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)\//i.test(attr.value))el.removeAttribute(attr.name);}else el.removeAttribute(attr.name);});
+        [...el.attributes].forEach(attr=>{const n=attr.name.toLowerCase();if(el.tagName==="A"&&n==="href"){if(!/^https?:/i.test(attr.value))el.removeAttribute(attr.name);}else if(el.tagName==="IMG"&&["src","alt"].includes(n)){if(n==="src"&&!/^(https?:\/\/|\/|\.{1,2}\/|data:image\/(png|jpe?g|gif|webp|avif);base64,)/i.test(String(attr.value||"").trim()))el.removeAttribute(attr.name);}else if(el.tagName==="IFRAME"&&["src","title"].includes(n)){if(n==="src"&&!/^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)\//i.test(attr.value))el.removeAttribute(attr.name);}else el.removeAttribute(attr.name);});
         if(el.tagName==="A"){el.setAttribute("target","_blank");el.setAttribute("rel","noopener noreferrer");}
         if(el.tagName==="IFRAME"){el.setAttribute("loading","lazy");el.setAttribute("allowfullscreen","");}
       });
@@ -2047,11 +2063,11 @@
       const tags=[...new Set(insights.filter(a=>a.status==="published").flatMap(a=>a.tags||[]))].sort((a,b)=>a.localeCompare(b));
       byId("insightsTags").innerHTML=["All",...tags].map(tag=>`<button type="button" class="insights-tag ${tag===activeInsightTag?"active":""}" data-insight-tag="${escapeHTML(tag)}">${escapeHTML(tag)}</button>`).join("");
       byId("insightsTags").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{activeInsightTag=b.dataset.insightTag;renderInsights();}));
-      grid.innerHTML=published.length?published.map(a=>`<article class="insight-card">${a.cover?`<img class="insight-cover" src="${escapeHTML(a.cover)}" alt="${escapeHTML(a.title)}" loading="lazy">`:`<div class="insight-cover-placeholder" aria-hidden="true">💧</div>`}<div class="insight-card-content"><div class="insight-meta">${escapeHTML(formatInsightDate(a.date))} · By ${escapeHTML(a.author)}</div><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.excerpt||"")}</p><div class="insight-card-tags">${(a.tags||[]).map(t=>`<span>${escapeHTML(t)}</span>`).join("")}</div><button type="button" class="card-action" data-open-article="${escapeHTML(a.id)}">Read Article &rarr;</button></div></article>`).join(""):`<div class="insights-empty"><h3>No published insights yet</h3><p>New articles and waterproofing guides will appear here.</p></div>`;
+      grid.innerHTML=published.length?published.map(a=>{const coverSrc=a.cover||a.coverUrl||a.image||a.imageUrl||"";return `<article class="insight-card">${coverSrc?`<img class="insight-cover" src="${escapeHTML(coverSrc)}" alt="${escapeHTML(a.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'insight-cover-placeholder',ariaHidden:'true',textContent:'💧'}));">`:`<div class="insight-cover-placeholder" aria-hidden="true">💧</div>`}<div class="insight-card-content"><div class="insight-meta">${escapeHTML(formatInsightDate(a.date))} · By ${escapeHTML(a.author)}</div><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.excerpt||"")}</p><div class="insight-card-tags">${(a.tags||[]).map(t=>`<span>${escapeHTML(t)}</span>`).join("")}</div><button type="button" class="card-action" data-open-article="${escapeHTML(a.id)}">Read Article &rarr;</button></div></article>`; }).join(""):`<div class="insights-empty"><h3>No published insights yet</h3><p>New articles and waterproofing guides will appear here.</p></div>`;
       grid.querySelectorAll("[data-open-article]").forEach(b=>b.addEventListener("click",()=>openInsight(b.dataset.openArticle)));
     }
     function formatInsightDate(date){if(!date)return "Date not set";const d=new Date(date+"T12:00:00");return Number.isNaN(d.getTime())?date:d.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});}
-    function openInsight(id){const a=insights.find(x=>x.id===id&&x.status==="published");if(!a)return;const embed=mediaEmbed(a.mediaUrl);byId("articleModalContent").innerHTML=`<div class="insight-meta">${escapeHTML(formatInsightDate(a.date))} · Published by ${escapeHTML(a.author)}</div><h1 id="articleModalTitle">${escapeHTML(a.title)}</h1>${a.tags?.length?`<div class="article-tags">${a.tags.map(t=>`<span>${escapeHTML(t)}</span>`).join("")}</div>`:""}${a.cover?`<img class="article-hero-image" src="${escapeHTML(a.cover)}" alt="${escapeHTML(a.title)}">`:""}<div class="article-body">${safeArticleHTML(a.body||"")}${embed}</div>`;byId("articleModal").hidden=false;document.body.style.overflow="hidden";}
+    function openInsight(id){const a=insights.find(x=>x.id===id&&x.status==="published");if(!a)return;if(typeof window.SeepSealTrackArticleView==="function")window.SeepSealTrackArticleView(a.id);const embed=mediaEmbed(a.mediaUrl);byId("articleModalContent").innerHTML=`<div class="insight-meta">${escapeHTML(formatInsightDate(a.date))} · Published by ${escapeHTML(a.author)}</div><h1 id="articleModalTitle">${escapeHTML(a.title)}</h1>${a.tags?.length?`<div class="article-tags">${a.tags.map(t=>`<span>${escapeHTML(t)}</span>`).join("")}</div>`:""}${a.cover?`<img class="article-hero-image" src="${escapeHTML(a.cover)}" alt="${escapeHTML(a.title)}">`:""}<div class="article-body">${safeArticleHTML(a.body||"")}${embed}</div>`;byId("articleModal").hidden=false;document.body.style.overflow="hidden";}
     function closeInsight(){byId("articleModal").hidden=true;document.body.style.overflow="";}
     const studioEnabled=new URLSearchParams(location.search).get("studio")==="1";
     if(studioEnabled){byId("openInsightsStudio").hidden=false;byId("openInsightsStudio").addEventListener("click",()=>{byId("insightsStudio").hidden=false;byId("insightsStudio").scrollIntoView({behavior:"smooth"});});}
@@ -2082,30 +2098,110 @@
   import { db } from "./firebase.js";
   import { collection, getDocs, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-  // Load published articles from Firestore into the original Insights section.
+  function normalizeFirestoreArticle(docSnap) {
+    const raw = docSnap.data() || {};
+    const dateVal = raw.date
+      || (raw.publishedAt?.toDate ? raw.publishedAt.toDate().toISOString().slice(0, 10) : "")
+      || (raw.createdAt?.toDate ? raw.createdAt.toDate().toISOString().slice(0, 10) : "");
+
+    return {
+      id: docSnap.id,
+      title: raw.title || "Untitled",
+      author: raw.author || "SeepSeal Waterproofings Technical Team",
+      date: dateVal,
+      status: String(raw.status || "published").toLowerCase(),
+      excerpt: raw.excerpt || raw.summary || "",
+      cover: raw.cover || raw.coverUrl || raw.image || raw.imageUrl || "",
+      body: raw.body || raw.content || "",
+      mediaUrl: raw.mediaUrl || raw.videoUrl || "",
+      tags: Array.isArray(raw.tags)
+        ? raw.tags
+        : typeof raw.tags === "string"
+          ? raw.tags.split(",").map(t => t.trim()).filter(Boolean)
+          : []
+    };
+  }
+
+  window.SeepSealSetArticles = function(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    insights = items.map(item => ({
+      ...item,
+      status: String(item.status || "published").toLowerCase(),
+      cover: item.cover || item.coverUrl || item.image || item.imageUrl || "",
+      tags: Array.isArray(item.tags)
+        ? item.tags
+        : typeof item.tags === "string"
+          ? item.tags.split(",").map(t => t.trim()).filter(Boolean)
+          : []
+    }));
+    try {
+      localStorage.setItem(INSIGHTS_KEY, JSON.stringify(insights));
+    } catch {}
+    if (typeof renderInsights === "function") renderInsights();
+    if (typeof renderStudioArticles === "function") renderStudioArticles();
+  };
+
   try {
     const articleQuery = query(collection(db, "articles"), where("status", "==", "published"));
     const snapshot = await getDocs(articleQuery);
-    const articles = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (articles.length && window.SeepSealSetArticles) window.SeepSealSetArticles(articles);
+    const articles = snapshot.docs.map(normalizeFirestoreArticle);
+    console.info("[SeepSeal Firestore] published articles loaded:", articles.length, articles);
+    if (articles.length) {
+      window.SeepSealSetArticles(articles);
+    }
   } catch (error) {
-    console.error("Could not load SeepSeal articles from Firestore:", error);
+    console.error("[SeepSeal Firestore] read failed:", error?.code || "", error?.message || error);
   }
 
-  // Save quote enquiries securely while preserving the original WhatsApp workflow.
-  const quoteForm = document.getElementById("quoteForm");
-  if (quoteForm) quoteForm.addEventListener("submit", async () => {
-    const data = {
-      fullName: document.getElementById("clientName").value.trim(),
-      phone: document.getElementById("clientPhone").value.trim(),
-      email: document.getElementById("clientEmail").value.trim(),
-      serviceDivision: document.getElementById("serviceCategory").value,
-      projectDetails: document.getElementById("clientDetails").value.trim(),
-      createdAt: serverTimestamp()
+  // Spark-safe analytics: 1 visit per browser session + per-article view counter
+  try {
+    const { doc, setDoc, increment } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const sessionKey = "seepseal_session_visited_v1";
+    if (!sessionStorage.getItem(sessionKey)) {
+      sessionStorage.setItem(sessionKey, "1");
+      await Promise.all([
+        setDoc(doc(db, "analytics", "summary"), { totalVisits: increment(1), updatedAt: serverTimestamp() }, { merge: true }),
+        setDoc(doc(db, "analytics_daily", todayKey), { date: todayKey, visits: increment(1), updatedAt: serverTimestamp() }, { merge: true })
+      ]);
+    }
+    window.SeepSealTrackArticleView = async function(articleId) {
+      if (!articleId) return;
+      const seenKey = "seepseal_viewed_" + articleId;
+      if (sessionStorage.getItem(seenKey)) return;
+      sessionStorage.setItem(seenKey, "1");
+      try {
+        await Promise.all([
+          setDoc(doc(db, "article_stats", String(articleId)), { views: increment(1), updatedAt: serverTimestamp() }, { merge: true }),
+          setDoc(doc(db, "analytics", "summary"), { totalArticleViews: increment(1), updatedAt: serverTimestamp() }, { merge: true }),
+          setDoc(doc(db, "analytics_daily", todayKey), { date: todayKey, articleViews: increment(1), updatedAt: serverTimestamp() }, { merge: true })
+        ]);
+      } catch (err) {
+        console.warn("[SeepSeal Analytics] view increment skipped:", err?.code || err);
+      }
     };
-    try { await addDoc(collection(db, "quotes"), data); }
-    catch (error) { console.error("Quote could not be saved to Firestore:", error); }
-  });
+  } catch (err) {
+    console.warn("[SeepSeal Analytics] visit tracking skipped:", err?.code || err);
+  }
+
+  const quoteForm = document.getElementById("quoteForm");
+  if (quoteForm) {
+    quoteForm.addEventListener("submit", async () => {
+      const data = {
+        fullName: document.getElementById("clientName").value.trim(),
+        phone: document.getElementById("clientPhone").value.trim(),
+        email: document.getElementById("clientEmail").value.trim(),
+        serviceDivision: document.getElementById("serviceCategory").value,
+        projectDetails: document.getElementById("clientDetails").value.trim(),
+        createdAt: serverTimestamp()
+      };
+      try {
+        await addDoc(collection(db, "quotes"), data);
+      } catch (error) {
+        console.error("[SeepSeal Firestore] quote write failed:", error?.code || "", error?.message || error);
+      }
+    });
+  }
 </script>
 </body>
 </html>
